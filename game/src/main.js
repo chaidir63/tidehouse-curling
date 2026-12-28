@@ -1,0 +1,44 @@
+import {newMatch,tick} from './match.js'
+import {pen,navy,box,disk,aqua} from './ink.js'
+import {iceSheet} from './sheet-art.js'
+import {granite} from './stone-art.js'
+import {guide,brushTrail,chips} from './sweeping.js'
+import {hud} from './hud-scoreboard.js'
+import {controls} from './input-aim.js'
+import {dt,launch} from './stone-physics.js'
+import {countingStones} from './scoring-ends.js'
+import {replay} from './shots.js'
+export const game=newMatch()
+let frozen=replay(game,new URLSearchParams(location.search).get('shot'))
+const input=controls(game)
+for(const event of ['pointerdown','keydown'])window.addEventListener(event,()=>{frozen=false})
+function paint(g){
+  box(0,0,1280,720,navy);iceSheet(g.end)
+  pen.save();pen.beginPath();pen.rect(0,110,978,489);pen.clip()
+  if(g.phase==='aim'||g.phase==='thinking'){
+    guide(g);granite(launch(g.team,g.plan))
+  }else brushTrail(g)
+  if(g.phase==='end'||g.phase==='final')for(const s of countingStones(g)){
+    disk(s.x,s.y,28,null,navy,7);disk(s.x,s.y,28,null,aqua,4)
+  }
+  g.stones.forEach(granite);chips(g);pen.restore();hud(g)
+}
+let last=performance.now(),remaining=0
+function frame(now){
+  remaining+=Math.min(.1,(now-last)/1000);last=now
+  while(remaining>=dt){
+    if(!frozen){input(dt);tick(game)}
+    remaining-=dt
+  }
+  paint(game);schedule()
+}
+paint(game)
+// Some embedded browsers stop delivering animation frames even when visible.
+function schedule(){
+  const id=requestAnimationFrame(now=>{clearTimeout(timer);frame(now)})
+  const timer=setTimeout(()=>{
+    cancelAnimationFrame(id)
+    frame(performance.now())
+  },100)
+}
+schedule()

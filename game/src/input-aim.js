@@ -1,0 +1,77 @@
+import {canvas} from './ink.js'
+import {enableAudio,cue} from './audio.js'
+import {newMatch,deliver,nextEnd} from './match.js'
+import {callShot} from './shot-calls.js'
+import {clamp} from './stone-physics.js'
+export function controls(g){
+  let held=null
+  function clear(){held=null;g.charging=false;g.sweep=false}
+  function reset(){clear();Object.assign(g,newMatch(),{muted:g.muted,active:null})}
+  function pause(){clear();g.paused=!g.paused}
+  function action(key){
+    if(g.phase==='end'){nextEnd(g);return}
+    if(g.phase==='final'){reset();return}
+    if(g.team)return
+    if(g.phase==='slide'){g.sweep=true;held='sweep-'+key}
+    if(g.phase==='aim'&&!held)held=key
+  }
+  function release(key){
+    if(held==='sweep-'+key)return clear()
+    if(key!==held)return
+    clear();if(g.phase==='aim')deliver(g)
+  }
+  function select(i,spin=g.spin){
+    if(g.phase!=='aim'||held)return
+    g.spin=spin;g.plan=callShot(g,i);cue(g,'click')
+  }
+  function aim(x,y){
+    if(g.phase!=='aim'||held||g.paused||x<150||x>922||y<110||y>600)return
+    const target=g.plan.index===1?{x:clamp(x,356,555),y}:{x,y}
+    g.plan=callShot(g,g.plan.index,0,target)
+  }
+  function point(e){const r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*1280/r.width,(e.clientY-r.top)*720/r.height]}
+  canvas.onpointermove=e=>{
+    const [x,y]=point(e);canvas.style.cursor=x<980&&y>100&&y<610&&!g.paused?'crosshair':'pointer'
+    if(e.pointerType==='mouse')aim(x,y)
+  }
+  canvas.onpointerdown=e=>{
+    enableAudio();canvas.setPointerCapture(e.pointerId)
+    const [x,y]=point(e)
+    if(y<99&&x>1190)return pause()
+    if(g.paused){if(y>=561&&y<=629){if(x>327&&x<621)pause();if(x>655&&x<949)reset()}return}
+    if(y<99){if(x>1110)g.muted=!g.muted;return}
+    if(['end','final'].includes(g.phase))return action('mouse')
+    if(x>980){
+      if(y>=323&&y<579)select(Math.floor((y-323)/65))
+      if(y>=579&&y<634&&x>=1080)select(g.plan.index,x<1170?-1:1)
+      return
+    }
+    if(g.phase==='aim'&&y>610&&x<490){g.plan.weight=clamp((x-28)/4.4,0,100);return}
+    if(e.pointerType!=='mouse'&&g.phase==='aim')aim(x,y)
+    action('mouse')
+  }
+  canvas.onpointerup=()=>release('mouse');canvas.onpointercancel=clear
+  window.onblur=clear
+  window.onkeydown=e=>{
+    const k=e.key.toLowerCase();if(e.ctrlKey||e.metaKey)return
+    enableAudio();if(e.repeat&&!k.startsWith('arrow'))return
+    if(k==='p'||k==='escape')return pause()
+    if(k==='r'&&g.paused)return reset()
+    if(k==='m')g.muted=!g.muted
+    if(g.paused)return
+    if(k===' '||k==='enter'){e.preventDefault();action(k);return}
+    if(g.phase!=='aim'||held)return
+    if(/^[1234]$/.test(k))select(+k-1)
+    if(k==='q'||k==='e')select(g.plan.index,k==='q'?-1:1)
+    if(k==='arrowup'||k==='arrowdown')g.plan.angle=clamp(g.plan.angle+(k==='arrowup'?-.009:.009),-.95,.95)
+    if(k==='arrowleft'||k==='arrowright')g.plan.weight=clamp(g.plan.weight+(k==='arrowleft'?-1:1),0,100)
+  }
+  window.onkeyup=e=>release(e.key.toLowerCase())
+  let elapsed=0
+  return dt=>{
+    if(held?.startsWith('sweep-')&&g.phase!=='slide')clear()
+    if(!held||g.phase!=='aim'){elapsed=0;return}
+    elapsed+=dt
+    if(elapsed>.23&&!g.charging){g.charging=true;g.charge=0}
+  }
+}
