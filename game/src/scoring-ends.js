@@ -7,8 +7,8 @@ const startY=end=>356+tides[(end-1)%8]
 export const driftTotal=end=>Math.max(-40,Math.min(40,startY(end+1)-startY(end)))
 export const button=(end,used=0)=>({x:735,y:startY(end)+driftTotal(end)*Math.min(16,Math.max(0,used))/16})
 export const houseRadius=145
-export function countingStones(g){
-  const d=s=>distance(s,button(g.end,g.used))
+export function countingStones(g, used=g.used, deliveryCount){
+  const d=s=>distance(s,button(g.end,deliveryCount??used))
   const near=g.stones.filter(s=>d(s)<=houseRadius+22).sort((a,b)=>d(a)-d(b))
   const other=near.find(s=>s.team!==near[0].team)
   return near.filter(s=>!other||d(s)<d(other)-.001)

@@ -6,7 +6,7 @@ import {clamp} from './stone-physics.js'
 export function controls(g){
   let held=null
   function clear(){held=null;g.charging=false;g.sweep=false;g.fastForward=false}
-  function reset(){clear();Object.assign(g,newMatch(),{muted:g.muted,speed:g.speed,rivalFast:g.rivalFast,active:null})}
+  function reset(){clear();Object.assign(g,newMatch(),{muted:g.muted,speed:g.speed,rivalFast:g.rivalFast,active:null});g.started=true}
   function pause(){clear();g.paused=!g.paused}
   function action(key){
     if(['end','final'].includes(g.phase))return
@@ -21,7 +21,7 @@ export function controls(g){
   }
   function select(i,spin=g.spin){
     if(g.phase!=='aim'||held)return
-    g.spin=spin;g.plan=callShot(g,i);cue(g,'click')
+    g.spin=spin;g.playerSpin=spin;g.plan=callShot(g,i);cue(g,'click')
   }
   function aim(x,y){
     if(g.phase!=='aim'||held||g.paused||x<150||x>922||y<110||y>600)return
@@ -36,6 +36,7 @@ export function controls(g){
   canvas.onpointerdown=e=>{
     enableAudio();canvas.setPointerCapture(e.pointerId)
     const [x,y]=point(e)
+    if(!g.started){if(x>=490&&x<=790&&y>=470&&y<=545){g.started=true;enableAudio();return}return}
     if(y<99&&x>1190)return pause()
     if(g.paused){if(y>=561&&y<=629){if(x>327&&x<621)pause();if(x>655&&x<949)reset()}return}
     if(y<99){if(x>1110)g.muted=!g.muted;return}
@@ -63,6 +64,7 @@ export function controls(g){
   window.onblur=clear
   window.onkeydown=e=>{
     const k=e.key.toLowerCase();if(e.ctrlKey||e.metaKey)return
+    if(!g.started){if(k==='enter'||k===' '){e.preventDefault();g.started=true;return}if(k!=='m')return}
     enableAudio();if(e.repeat&&!k.startsWith('arrow'))return
     if(k==='p'||k==='escape')return pause()
     if(k==='r'&&g.paused)return reset()
@@ -87,6 +89,6 @@ export function controls(g){
     if(held?.startsWith('sweep-')&&g.phase!=='slide')clear()
     if(!held||g.phase!=='aim'){elapsed=0;return}
     elapsed+=dt
-    if(elapsed>.23&&!g.charging){g.charging=true;g.charge=0}
+    if(elapsed>.23&&!g.charging){g.charging=true;g.charge=g.plan.weight}
   }
 }

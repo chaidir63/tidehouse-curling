@@ -11,6 +11,7 @@ import {replay} from './shots.js'
 const params=new URLSearchParams(location.search)
 // Saved shot replays have a recorded seed; ordinary new games use the clock.
 export const game=newMatch(params.has('shot')&&!params.has('seed')?154:undefined)
+if(!params.has('shot'))game.started=false
 let frozen=replay(game,params.get('shot'))
 const input=controls(game)
 for(const event of ['pointerdown','keydown'])window.addEventListener(event,()=>{frozen=false})

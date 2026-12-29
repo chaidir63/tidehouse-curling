@@ -17,7 +17,9 @@ function header(g){
   poly([360,10,565,10,546,89,341,89],'#184061');label(g.end>8?'EXTRA '+(g.end-8):'END '+g.end+'/8',452,49,40,white,'center',177,true)
   for(let t=0;t<2;t++){
     const x=585+t*266,c=t?gold:red
-    const left=8-Math.floor((g.used+(t===g.hammer?0:1))/2)
+    const delivered=Math.floor((g.used+(t===1-g.hammer?1:0))/2)
+    let left=8-delivered
+    if((g.phase==='slide'||g.phase==='rest')&&g.active?.team===t)left=Math.min(8,left+1)
     label(t?'RIVAL':'YOU',x,35,36,t?gold:'#ff6671','left',112,true)
     if(g.hammer===t)hammer(x+142,32)
     label(g.score[t],x+211,48,68,white,'center',73)
@@ -63,11 +65,15 @@ function tactics(g){
     const x=1080+94*i,on=i===+(g.spin===1)
     box(x,579,84,55,on?aqua:'#173550',9)
     label(i?'↻':'↺',x+25,604,35,on?navy:white,'center')
-    label(i?'E':'Q',x+59,606,21,on?navy:white,'center')
+    label(i?'E':'Q',x+59,606,21,on?navy:white,'center');if((i===1)===(driftTotal(g.end)>0))label('drift '+(driftTotal(g.end)>0?'▼':'▲'),x+42,626,10,on?navy:aqua,'center')
   }}
-  const count=countingStones(g),t=count[0]?.team
-  label(inactive?'END CLOSED':'IN HOUSE',1003,675,19,muted)
-  if(!inactive)label(count.length?(t?'RIVAL':'YOU')+' +'+count.length:'BLANK',1256,675,26,t===1?gold:t===0?'#ff7079':white,'right',136,true)
+  const now=countingStones(g),final=countingStones(g,16)
+  const fmt=(a)=>!a.length?'BLANK':(a[0].team?'RIVAL':'YOU')+' +'+a.length
+  label(inactive?'END CLOSED':'IN HOUSE',1003,640,19,muted)
+  if(!inactive){
+    label('SHOT NOW',1003,665,14,muted);label(fmt(now),1256,665,18,now.length?(now[0].team?gold:'#ff7079'):white,'right',136)
+    label('AT FINAL',1003,690,14,muted);label(fmt(final),1256,690,18,final.length?(final[0].team?gold:'#ff7079'):white,'right',136)
+  }
   pen.restore()
 }
 function weightAndAction(g){
@@ -75,19 +81,31 @@ function weightAndAction(g){
   const inactive=['end','final'].includes(g.phase)
   pen.save();if(inactive)pen.globalAlpha=.25
   const {ideal,weight}=g.plan
-  if(!inactive){label('WEIGHT',26,643,24,white);label(Math.round(weight)+'%',471,643,30,aqua,'right')
-  const x=28+weight*4.4
-  box(28,672,440,18,'#294963',4);box(28,672,weight*4.4,18,'#3694bb',4)
-  box(28+Math.min(92,Math.max(0,ideal-4))*4.4,672,35,18,aqua,2)
-  for(let i=1;i<40;i++)box(28+i*11,672,2,18,navy)
-  box(x-2,668,4,28,white);poly([x-8,659,x+8,659,x,670],white)}
+  let wLabel='WEIGHT'
+  if(g.phase==='aim')wLabel='YOUR WEIGHT'
+  else if(g.phase==='thinking')wLabel='RIVAL WEIGHT'
+  else if(g.phase==='slide'||g.phase==='rest')wLabel='THROWN'
+  if(!inactive){
+    label(wLabel,26,643,24,white)
+    if(g.phase!=='thinking')label(Math.round(weight)+'%',471,643,30,aqua,'right')
+    const x=28+weight*4.4
+    box(28,672,440,18,'#294963',4);box(28,672,weight*4.4,18,'#3694bb',4)
+    const tz=28+Math.min(92,Math.max(0,ideal-4))*4.4
+    box(tz,672,35,18,aqua,2)
+    label('TARGET',tz+17,668,10,muted,'center')
+    for(let i=1;i<40;i++)box(28+i*11,672,2,18,navy)
+    if(g.phase==='aim'||g.phase==='charging'){box(x-2,668,4,28,white);poly([x-8,659,x+8,659,x,670],white)}
+  }
   pen.restore()
   let resultTeam=g.team
   let big='YOUR THROW',small='Preset is short • Add weight or sweep to carry'
   if(g.team){big='RIVAL THROW';small=rival(g.end)[0]+'  /  '+calls[g.plan.index]}
-  else if(g.charging){big='SET WEIGHT';small=Math.abs(weight-ideal)<4?'ON WEIGHT • Release to deliver':'Release to throw • Mint marks target weight'}
+  else if(g.charging){big='SET WEIGHT';small='Charging +52%/s • release at mint TARGET zone'}
   else if(g.phase==='slide'){big=g.sweep?'SWEEPING':'SWEEP';small=g.sweep?'Full hold extends • Release to hold line':'Sweep to carry, release to hold line'}
-  if(g.end>=8&&g.used===0)small='ROOK GALE • LAST-END CLOSER'
+  else if(g.phase==='aim'){
+    if(weight>=ideal-4)small='On target weight — tap Space to throw'
+    else small=`Preset ${Math.round(weight)}% is short of ${Math.round(ideal)}% target — hold Space to charge (+52%/s) or tap →`
+  }
   if(g.phase==='rest'){big=g.stones.includes(g.active)?'AT REST':'OUT OF PLAY';small=g.notice||'Stone '+g.used+' / 16'}
   if(['end','final'].includes(g.phase)){
     const {team,points}=g.history.at(-1),diff=g.score[0]-g.score[1]
@@ -107,21 +125,22 @@ export function hud(g){
   if(g.phase==='end'||g.phase==='final'){
     if(g.phase==='final'){
       const won=g.score[0]>g.score[1],c=won?'#ff8490':gold
-      box(27,361,470,186,navy,14)
-      label(won?'YOU WIN':'RIVAL WINS',262,397,35,c,'center',430,true)
-      label(g.score[0]+' – '+g.score[1],262,462,78,c,'center',430)
-      label('FINAL • '+g.end+' ENDS',262,516,21,white,'center',430)
+      box(27,252,470,150,navy,14)
+      label(won?'YOU WIN':'RIVAL WINS',262,288,35,c,'center',430,true)
+      label(g.score[0]+' – '+g.score[1],262,340,78,c,'center',430)
+      label('FINAL • '+g.end+' ENDS',262,390,21,white,'center',430)
     }
-    box(27,172,425,167,navy,12)
-    const first=0
+    const maxCols=(g.history.length>8||g.extraPending)?9:8
+    box(27,118,392,122,navy,12)
     for(let j=0;j<3;j++){
-      const y=205+j*49,c=[muted,'#ff737d',gold][j]
-      label(['END','YOU','RIVAL'][j],46,y,20,c)
-      for(let i=0;i<9;i++){
+      const y=128+j*36,c=[muted,'#ff737d',gold][j]
+      label(['END','YOU','RIVAL'][j],46,y,19,c)
+      for(let i=0;i<maxCols;i++){
         const e=g.history[i]
-        label(!j?(i===8?'X':i+1):e?(e.team===j-1?e.points:0):'–',137+35*i,y,22,c,'center')
+        label(!j?(i===8?'X':i+1):e?(e.team===j-1?e.points:0):'–',137+35*i,y,19,c,'center')
       }
     }
+    if(maxCols===9)label('X = extra end',200,236,10,muted,'center')
   }
   if(g.paused){
     box(0,99,1280,621,'#061629da');box(267,142,746,525,navy,20)
@@ -134,5 +153,17 @@ export function hud(g){
     'Sweep to carry, release to hold line. F: 1× / 2× / 4×.'].forEach((s,i)=>label(s,640,257+i*40,22,white,'center',694))
     box(327,561,294,68,aqua,9);box(655,561,294,68,'#244866',9)
     label('P   RESUME',474,595,26,navy,'center');label('R   RESTART',802,595,26,white,'center')
+  }
+  if(!g.started){
+    box(0,0,1280,720,'#000000cc')
+    label('TIDEHOUSE',640,280,56,white,'center',600,true)
+    label('Guard the Drifting Button',640,340,24,aqua,'center',900)
+    label('8 Ends • 16 Stones • 6 Rival Skips • 4 Shot Calls',640,380,18,muted,'center',900)
+    box(490,470,300,75,aqua,10)
+    label('▶ PLAY',640,512,32,navy,'center',250,true)
+    label('1-4 shot call • Q/E curl • arrows aim/weight',640,580,16,white,'center',900)
+    label('Tap Space throw • hold to charge • hold again to sweep',640,610,16,white,'center',900)
+    label('Button drifts each end — guard the final spot',640,640,16,white,'center',900)
+    return
   }
 }
