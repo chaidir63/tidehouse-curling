@@ -3,14 +3,13 @@ import {rings,tideTrack} from './tide-house.js'
 const cache=document.createElement('canvas')
 cache.width=980;cache.height=610
 let savedEnd
-export function iceSheet(end){
-  if(savedEnd===end){pen.drawImage(cache,0,99,980,510,0,99,980,510);return}
+export function iceSheet(end,used=0){
+  if(savedEnd===end){pen.drawImage(cache,0,99,980,510,0,99,980,510);rings(end,used);tideTrack(end,used);return}
   savedEnd=end
   box(0,99,980,510,fade(99,510,'#3686a6','#abdef0','#e6fcff','#f5ffff','#e3f7ff','#b5e4f5','#5289ac'))
   box(0,106,980,499,fade(106,499,'#3a669655','#ffffff11','#a3daed11','#3c719040'))
   box(320,109,7,494,'#d03952');box(314,109,2,494,'#db4961')
   box(891,110,3,494,'#376e94aa')
-  rings(end)
   pen.save();pen.translate(169,356);pen.globalAlpha=.19
   for(let i=0;i<16;i++){
     const r=i%2?61:i%4?85:114
@@ -34,6 +33,7 @@ export function iceSheet(end){
     poly([x-12,y,x+12,y,x,y+(y===109?12:-12)],x===324?'#b22840':navy)
   }
   label('HOG LINE',264,137,15,'#265777','center',79)
-  tideTrack(end)
+  cache.getContext('2d').clearRect(0,0,980,610)
   cache.getContext('2d').drawImage(pen.canvas,0,0)
+  rings(end,used);tideTrack(end,used)
 }

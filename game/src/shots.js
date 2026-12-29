@@ -11,7 +11,7 @@ export function replay(g,name){
     if(g.phase==='end')nextEnd(g)
     if(g.phase==='aim'){
       const ready=g.end===stop[0]&&g.used>=stop[1]
-      const [dx,dy]=offsets[Math.floor(g.used/2)],c=button(g.end)
+      const [dx,dy]=offsets[Math.floor(g.used/2)],c=button(g.end,g.used)
       if(ready){
         g.spin=name==='cover'?1:-1
         g.plan=callShot(g,name==='takeout'?2:0)

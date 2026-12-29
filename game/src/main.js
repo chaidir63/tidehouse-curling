@@ -15,7 +15,7 @@ let frozen=replay(game,params.get('shot'))
 const input=controls(game)
 for(const event of ['pointerdown','keydown'])window.addEventListener(event,()=>{frozen=false})
 function paint(g){
-  box(0,0,1280,720,navy);iceSheet(g.end)
+  box(0,0,1280,720,navy);iceSheet(g.end,g.used)
   pen.save();pen.beginPath();pen.rect(0,110,978,489);pen.clip()
   if(g.phase==='aim'||g.phase==='thinking'){
     guide(g);granite(launch(g.team,g.plan))

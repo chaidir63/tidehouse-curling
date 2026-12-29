@@ -2,7 +2,7 @@ import {pen,box,label,line,poly,disk,fade,navy,white,muted,aqua,gold,red} from '
 import {rival} from './rival-skips.js'
 import {calls} from './shot-calls.js'
 import {beacon} from './headland.js'
-import {countingStones} from './scoring-ends.js'
+import {countingStones,driftTotal} from './scoring-ends.js'
 function hammer(x,y){
   pen.save();pen.translate(x,y);pen.scale(1.14,1.14);pen.rotate(.68)
   box(-4,-4,8,29,white,2);box(-16,-14,32,14,white,2);pen.restore()
@@ -43,6 +43,8 @@ function tactics(g){
   box(980,99,300,621,navy);beacon()
   label('SKIP',1003,248,19,aqua);label(rival(g.end)[0].toUpperCase(),1066,247,26,white,'left',192,true)
   label(rival(g.end)[4],1003,273,18,aqua,'left',250)
+  const drift=driftTotal(g.end)
+  label('DRIFT '+(drift>0?'▼':drift<0?'▲':'•')+' '+(Math.abs(drift)/16).toFixed(1)+'/STONE',1256,291,15,aqua,'right',150)
   box(1001,110,106,33,'#244866',6);box(1114,110,145,33,'#244866',6)
   label('F  '+g.speed+'×',1054,127,20,white,'center',94)
   label('RIVAL '+((g.rivalFast||g.fastForward)?Math.max(4,g.speed):g.speed)+'×',1186,127,18,white,'center',133)
@@ -125,7 +127,8 @@ export function hud(g){
     box(0,99,1280,621,'#061629da');box(267,142,746,525,navy,20)
     label('PAUSED',640,195,47,aqua,'center',500,true)
     ;['Red throws for you. Closest to the button scores.','Count each stone inside the rings closer than any rival.',
-    'Hammer throws last. Eight ends; tied? Play an extra end.', 'First 4 stones: opposing free guards cannot be removed.',
+    'Hammer throws last. Eight ends; tied? Play an extra end.',
+    'Button drifts during the end: follow the DRIFT arrow and rail.', 'First 4 stones: opposing free guards cannot be removed.',
     '1–4  Shot call    •    Q / E  Curl    •    ↑ / ↓  Aim',
     '← / →  Weight   •   Tap Space to throw or hold to charge',
     'Sweep to carry, release to hold line. F: 1× / 2× / 4×.'].forEach((s,i)=>label(s,640,257+i*40,22,white,'center',694))

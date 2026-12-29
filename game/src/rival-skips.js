@@ -16,7 +16,7 @@ export function rivalDelivery(g){
   if(lead===0&&i===0&&opening===3)i=3
   if(g.used===15&&lead===0)i=2
   g.spin=random(g)<.5?-1:1
-  const c=button(g.end)
+  const c=button(g.end,g.used)
   const point=i===1?{x:465+random(g)*72,y:c.y+(random(g)-.5)*130}:undefined
   const plan=callShot(g,i,1,point)
   plan.angle+=(random(g)-.5)*2*spread/650

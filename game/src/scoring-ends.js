@@ -1,9 +1,14 @@
 import {distance} from './stone-physics.js'
 const tides=[0,-56,42,0,74,-70,-24,68]
-export const button=end=>({x:735,y:356+tides[(end-1)%8]})
+const startY=end=>356+tides[(end-1)%8]
+// In-end drift: the button creeps toward next end's tide during the end,
+// capped at 40px total (2.5px per delivery) so it is visible and plannable
+// without swinging balance. Scoring uses the drifted position.
+export const driftTotal=end=>Math.max(-40,Math.min(40,startY(end+1)-startY(end)))
+export const button=(end,used=0)=>({x:735,y:startY(end)+driftTotal(end)*Math.min(16,Math.max(0,used))/16})
 export const houseRadius=145
 export function countingStones(g){
-  const d=s=>distance(s,button(g.end))
+  const d=s=>distance(s,button(g.end,g.used))
   const near=g.stones.filter(s=>d(s)<=houseRadius+22).sort((a,b)=>d(a)-d(b))
   const other=near.find(s=>s.team!==near[0].team)
   return near.filter(s=>!other||d(s)<d(other)-.001)
@@ -19,7 +24,7 @@ export function recordEnd(g){
 // Protect opposing guards outside the house, between hog and tee, for deliveries 1–4.
 export function freeGuards(g){
   if(g.used>=4)return []
-  const c=button(g.end)
+  const c=button(g.end,g.used)
   return g.stones.filter(s=>s.team!==g.team&&s.x>327&&s.x<c.x&&distance(s,c)>houseRadius+22)
 }
 export function settleDelivery(g){

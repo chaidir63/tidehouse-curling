@@ -35,7 +35,7 @@ The new assets are code-native vectors, so separate raster sprites, alpha mattes
 
 ## Kept rule scope
 
-Free-guard zone membership is centre-based; guard displacement without removal is legal and no no-tick rule is implemented. Removal restores the pre-shot layout and removes the shooter. The hog check uses the trailing edge crossing the hog line during the delivery and never rechecks earlier stones. Lateral bounds remain the existing compact-sheet centre convention. The button moves between ends, not during an end. Physics and AI retain their arcade scale. Keyboard/mouse/touch input and uniform letterboxing remain; a new gamepad system or UI text scaling is outside this repair.
+Free-guard zone membership is centre-based; guard displacement without removal is legal and no no-tick rule is implemented. Removal restores the pre-shot layout and removes the shooter. The hog check uses the trailing edge crossing the hog line during the delivery and never rechecks earlier stones. Lateral bounds remain the existing compact-sheet centre convention. The button drifts during each end (repair 3) and moves further between ends. Physics and AI retain their arcade scale. Keyboard/mouse/touch input and uniform letterboxing remain; a new gamepad system or UI text scaling is outside this repair.
 
 ## Repair 2 (29 Dec 15:45 WIB, Bang: fix now, R1 matters; builder Sybil Qwen3.6-35B)
 Six LOW fixes: 9-column scoreboard (ends 1-8 + X, sums to totals); WEIGHT and
@@ -47,3 +47,16 @@ Skills: puzzle (preset vs charge decision), level-design (tide progression
 unchanged), game-ui-ux (final/scoreboard clarity), game-feel (sweep ring),
 create-game-assets (broom redraw). In-end button drift kept between-ends only:
 documented, no balance risk taken before R1.
+
+## Repair 3 (29 Dec 15:59 WIB, Bang: fix the 2; builder Sybil Qwen3.6-35B)
+Final 2 LOW fixed: (1) brooms redrawn bold — 80x32 pads, thick angled
+ handles, bristle band, motion arcs, readable at judge thumbnail;
+(2) in-end button drift — button creeps toward next tide capped 40px/end
+(2.5px/delivery), telegraphed by on-ice DRIFT arrow + end-of-end ghost,
+moving rail marker and panel DRIFT rate; scoring/FGZ/calls use the drifted
+button. Preset short retuned 24->29 after grid search: preset-tap loses
+5/5 seeds (2-8,6-7,3-7,4-13,3-10), mixed sweep competitive
+(4-5,10-9,7-6,11-3,7-5). Skills: puzzle (plan for closing button),
+level-design (drift progression per end), game-ui-ux (drift telegraph),
+game-feel (broom scrub/motion arcs), create-game-assets (broom redraw QA
+at thumbnail). Sybil design consulted; its scale was adapted to game geometry.

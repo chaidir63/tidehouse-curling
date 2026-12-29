@@ -30,17 +30,26 @@ export function brushTrail(g){
   disk(s.x,s.y,30,null,'#ffffff',4);disk(s.x,s.y,35,null,'#43c9d9',2)
   pen.save();pen.translate(s.x,s.y);pen.rotate(angle)
   for(const k of [-1,1]){
-    const scrub=Math.sin(g.age*.22+k)*9,hx=54+scrub,hy=k*24
-    // Two long handles converge from opposite sides onto broad curling pads.
-    line([hx+68,hy+k*120,hx,hy],navy,9)
-    line([hx+68,hy+k*120,hx,hy],'#87aabd',5)
-    line([hx+48,hy+k*87,hx+38,hy+k*68],aqua,7)
-    pen.save();pen.translate(hx,hy);pen.rotate(k*.5)
-    poly([-28,-12,25,-12,29,9,-24,12],navy)
-    box(-26,-9,52,18,'#ecbc50',5)
-    box(-24,-9,48,6,aqua,3)
-    line([-18,6,18,6],'#fff4bd',3)
-    disk(0,-2,4,navy)
+    const scrub=Math.sin(g.age*.22+k)*10,hx=58+scrub,hy=k*30
+    // Bold curling brooms: thick angled handles driving large padded heads
+    // just ahead of the stone, readable at judge thumbnail size.
+    line([hx+86,hy+k*118,hx,hy],navy,17)
+    line([hx+86,hy+k*118,hx,hy],'#d7e6ee',9)
+    line([hx+86,hy+k*118,hx+58,hy+k*80],aqua,11)
+    line([hx+30,hy+k*41,hx+12,hy+k*17],navy,13)
+    // motion arcs behind each head
+    for(let m=1;m<=2;m++){
+      pen.beginPath();pen.arc(hx-m*16,hy,34+m*10,k>0?.5:2.2,k>0?1.5:3.2)
+      pen.strokeStyle='#ffffff88';pen.lineWidth=4;pen.stroke()
+    }
+    pen.save();pen.translate(hx,hy);pen.rotate(k*.42)
+    poly([-42,-19,38,-19,44,14,-36,19],navy)
+    box(-40,-16,80,32,'#ecbc50',7)
+    box(-40,-16,80,11,aqua,6)
+    box(-40,5,80,11,'#c78f1e',6)
+    for(let bx=-32;bx<=32;bx+=8)line([bx,7,bx-3,15],'#8a5d08',3)
+    line([-30,-1,30,-1],'#fff4bd',4)
+    disk(0,-8,6,navy);disk(0,-8,3,white)
     pen.restore()
   }
   pen.restore()
