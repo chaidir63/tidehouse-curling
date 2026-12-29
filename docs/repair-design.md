@@ -36,3 +36,14 @@ The new assets are code-native vectors, so separate raster sprites, alpha mattes
 ## Kept rule scope
 
 Free-guard zone membership is centre-based; guard displacement without removal is legal and no no-tick rule is implemented. Removal restores the pre-shot layout and removes the shooter. The hog check uses the trailing edge crossing the hog line during the delivery and never rechecks earlier stones. Lateral bounds remain the existing compact-sheet centre convention. The button moves between ends, not during an end. Physics and AI retain their arcade scale. Keyboard/mouse/touch input and uniform letterboxing remain; a new gamepad system or UI text scaling is outside this repair.
+
+## Repair 2 (29 Dec 15:45 WIB, Bang: fix now, R1 matters; builder Sybil Qwen3.6-35B)
+Six LOW fixes: 9-column scoreboard (ends 1-8 + X, sums to totals); WEIGHT and
+CURL controls hidden on end/final; broom pads 52x18 at wider offset with
+highlight ring on swept stone; preset short 24 so tap-only loses 5/5 benchmark
+seeds (1-12,1-10,4-11,0-12,5-8); full-sweep mixed competitive all seeds
+(8-5,11-8,6-10,6-8,9-2, max loss margin 4); rematch preserves speed/rivalFast.
+Skills: puzzle (preset vs charge decision), level-design (tide progression
+unchanged), game-ui-ux (final/scoreboard clarity), game-feel (sweep ring),
+create-game-assets (broom redraw). In-end button drift kept between-ends only:
+documented, no balance risk taken before R1.

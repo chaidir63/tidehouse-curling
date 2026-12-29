@@ -56,13 +56,13 @@ function tactics(g){
     label(name.toUpperCase(),1066,y+28,30,c,'left',147,true)
     label(i+1,1233,y+28,21,on?navy:muted,'center')
   })
-  label('CURL',1002,607,23,muted)
+  if(!inactive){label('CURL',1002,607,23,muted)
   for(let i=0;i<2;i++){
     const x=1080+94*i,on=i===+(g.spin===1)
     box(x,579,84,55,on?aqua:'#173550',9)
     label(i?'↻':'↺',x+25,604,35,on?navy:white,'center')
     label(i?'E':'Q',x+59,606,21,on?navy:white,'center')
-  }
+  }}
   const count=countingStones(g),t=count[0]?.team
   label(inactive?'END CLOSED':'IN HOUSE',1003,675,19,muted)
   if(!inactive)label(count.length?(t?'RIVAL':'YOU')+' +'+count.length:'BLANK',1256,675,26,t===1?gold:t===0?'#ff7079':white,'right',136,true)
@@ -73,12 +73,12 @@ function weightAndAction(g){
   const inactive=['end','final'].includes(g.phase)
   pen.save();if(inactive)pen.globalAlpha=.25
   const {ideal,weight}=g.plan
-  label('WEIGHT',26,643,24,white);label(Math.round(weight)+'%',471,643,30,aqua,'right')
+  if(!inactive){label('WEIGHT',26,643,24,white);label(Math.round(weight)+'%',471,643,30,aqua,'right')
   const x=28+weight*4.4
   box(28,672,440,18,'#294963',4);box(28,672,weight*4.4,18,'#3694bb',4)
   box(28+Math.min(92,Math.max(0,ideal-4))*4.4,672,35,18,aqua,2)
   for(let i=1;i<40;i++)box(28+i*11,672,2,18,navy)
-  box(x-2,668,4,28,white);poly([x-8,659,x+8,659,x,670],white)
+  box(x-2,668,4,28,white);poly([x-8,659,x+8,659,x,670],white)}
   pen.restore()
   let resultTeam=g.team
   let big='YOUR THROW',small='Preset is short • Add weight or sweep to carry'
@@ -110,14 +110,14 @@ export function hud(g){
       label(g.score[0]+' – '+g.score[1],262,462,78,c,'center',430)
       label('FINAL • '+g.end+' ENDS',262,516,21,white,'center',430)
     }
-    box(27,172,390,167,navy,12)
-    const first=Math.max(0,g.history.length-8)
+    box(27,172,425,167,navy,12)
+    const first=0
     for(let j=0;j<3;j++){
       const y=205+j*49,c=[muted,'#ff737d',gold][j]
       label(['END','YOU','RIVAL'][j],46,y,20,c)
-      for(let i=0;i<8;i++){
-        const e=g.history[first+i]
-        label(!j?first+i+1:e?(e.team===j-1?e.points:0):'–',137+35*i,y,22,c,'center')
+      for(let i=0;i<9;i++){
+        const e=g.history[i]
+        label(!j?(i===8?'X':i+1):e?(e.team===j-1?e.points:0):'–',137+35*i,y,22,c,'center')
       }
     }
   }

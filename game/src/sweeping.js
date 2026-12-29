@@ -27,17 +27,18 @@ export function brushTrail(g){
   }
   if(!g.sweep)return
   const s=g.active,angle=Math.atan2(s.vy,s.vx)
+  disk(s.x,s.y,30,null,'#ffffff',4);disk(s.x,s.y,35,null,'#43c9d9',2)
   pen.save();pen.translate(s.x,s.y);pen.rotate(angle)
   for(const k of [-1,1]){
-    const scrub=Math.sin(g.age*.22+k)*9,hx=46+scrub,hy=k*18
+    const scrub=Math.sin(g.age*.22+k)*9,hx=54+scrub,hy=k*24
     // Two long handles converge from opposite sides onto broad curling pads.
-    line([hx+57,hy+k*103,hx,hy],navy,8)
-    line([hx+57,hy+k*103,hx,hy],'#87aabd',4)
+    line([hx+68,hy+k*120,hx,hy],navy,9)
+    line([hx+68,hy+k*120,hx,hy],'#87aabd',5)
     line([hx+48,hy+k*87,hx+38,hy+k*68],aqua,7)
     pen.save();pen.translate(hx,hy);pen.rotate(k*.5)
-    poly([-24,-10,21,-10,25,7,-20,10],navy)
-    box(-22,-8,44,14,'#ecbc50',5)
-    box(-20,-8,40,5,aqua,3)
+    poly([-28,-12,25,-12,29,9,-24,12],navy)
+    box(-26,-9,52,18,'#ecbc50',5)
+    box(-24,-9,48,6,aqua,3)
     line([-18,6,18,6],'#fff4bd',3)
     disk(0,-2,4,navy)
     pen.restore()

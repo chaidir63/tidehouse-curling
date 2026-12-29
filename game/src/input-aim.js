@@ -6,7 +6,7 @@ import {clamp} from './stone-physics.js'
 export function controls(g){
   let held=null
   function clear(){held=null;g.charging=false;g.sweep=false;g.fastForward=false}
-  function reset(){clear();Object.assign(g,newMatch(),{muted:g.muted,active:null})}
+  function reset(){clear();Object.assign(g,newMatch(),{muted:g.muted,speed:g.speed,rivalFast:g.rivalFast,active:null})}
   function pause(){clear();g.paused=!g.paused}
   function action(key){
     if(['end','final'].includes(g.phase))return

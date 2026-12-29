@@ -18,7 +18,7 @@ export function glide(s,swept){
   if(!speed)return
   const next=Math.max(0,speed-drag*dt*(swept?.88:1))
   const step=(next+speed)*dt/2
-  const turn=s.spin*curve*step*(swept?.9:1)
+  const turn=s.spin*curve*step*(swept?.92:1)
   const mid=Math.atan2(s.vy,s.vx)+turn/2
   s.x+=step*Math.cos(mid); s.y+=step*Math.sin(mid)
   s.vx=next*Math.cos(mid+turn/2); s.vy=next*Math.sin(mid+turn/2)

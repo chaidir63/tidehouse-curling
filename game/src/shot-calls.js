@@ -11,7 +11,7 @@ export function callShot(g,index,team=0,point){
     target={x:target.x+(start.x-target.x)*ratio,y:target.y+(start.y-target.y)*ratio}
   }
   const plan=deliveryTo(target,g.spin,index===2?300:0)
-  return {...plan,index,target,ideal:plan.weight,weight:Math.max(0,plan.weight-(team===0?16:0))}
+  return {...plan,index,target,ideal:plan.weight,weight:Math.max(0,plan.weight-(team===0?24:0))}
 }
 export function traceDelivery(g){
   const s=launch(0,g.plan),path=[]
