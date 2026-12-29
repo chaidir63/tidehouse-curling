@@ -3,7 +3,7 @@ import {button,countingStones} from './scoring-ends.js'
 // Name, preferred opening, hit frequency and delivery dispersion in pixels.
 const skips=[['Pip Shoal',0,.19,58,'Finds open ice'],['Finn Bell',1,.28,45,'Builds a guard wall'],['Kit Reef',2,.78,39,'Hits first'],
  ['Sol Haven',3,.35,44,'Freezes to cover'],['Ivy North',1,.59,30,'Guards, then strikes'],['Rook Gale',2,.72,21,'Last-end closer']]
-export const rival=end=>skips[end>8?5:[0,1,2,3,4,2,4,5][end-1]]
+export const rival=end=>skips[end>8?5:[0,1,2,3,4,5,4,5][end-1]]
 export function random(g){
   g.seed=(Math.imul(1664525,g.seed)+1013904223)>>>0
   return g.seed/4294967296

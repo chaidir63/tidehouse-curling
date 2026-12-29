@@ -6,7 +6,7 @@ import {clamp} from './stone-physics.js'
 export function controls(g){
   let held=null
   function clear(){held=null;g.charging=false;g.sweep=false;g.fastForward=false}
-  function reset(){clear();Object.assign(g,newMatch(),{muted:g.muted,speed:g.speed,rivalFast:g.rivalFast,active:null});g.started=true}
+  function reset(){clear();Object.assign(g,newMatch(),{muted:g.muted,speed:g.speed,rivalFast:g.rivalFast,volume:g.volume,active:null});g.started=true}
   function pause(){clear();g.paused=!g.paused}
   function action(key){
     if(['end','final'].includes(g.phase))return
@@ -30,7 +30,7 @@ export function controls(g){
   }
   function point(e){const r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*1280/r.width,(e.clientY-r.top)*720/r.height]}
   canvas.onpointermove=e=>{
-    const [x,y]=point(e);canvas.style.cursor=x<980&&y>100&&y<610&&!g.paused?'crosshair':'pointer'
+    const [x,y]=point(e);if(y>610||x>980)return;canvas.style.cursor=x<980&&y>100&&y<610&&!g.paused?'crosshair':'pointer'
     if(e.pointerType==='mouse')aim(x,y)
   }
   canvas.onpointerdown=e=>{
@@ -47,7 +47,7 @@ export function controls(g){
       return
     }
     if(x>=1001&&y>=110&&y<=144){
-      if(x<1110)g.speed=g.speed===4?1:g.speed*2
+      if(x<1110)g.speed=x<1036?1:x<1072?2:4
       else g.rivalFast=!g.rivalFast
       return
     }
@@ -69,6 +69,8 @@ export function controls(g){
     if(k==='p'||k==='escape')return pause()
     if(k==='r'&&g.paused)return reset()
     if(k==='m')g.muted=!g.muted
+    if(k==='='||k==='+'){g.volume=Math.min(1,(g.volume??.6)+.2);g.muted=false;cue(g,'click');return}
+    if(k==='-'){g.volume=Math.max(0,(g.volume??.6)-.2);if(!g.volume)g.muted=true;cue(g,'click');return}
     if(g.paused)return
     if(k==='f'){g.speed=g.speed===4?1:g.speed*2;return}
     if(['end','final'].includes(g.phase)){

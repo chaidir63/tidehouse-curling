@@ -30,6 +30,7 @@ function header(g){
   poly([1138,44,1145,44,1154,36,1154,62,1145,54,1138,54],white)
   if(g.muted){line([1159,44,1168,54],white,3);line([1159,54,1168,44],white,3)}
   else for(let r of [11,17]){pen.beginPath();pen.arc(1150,49,r,-.78,.78);pen.strokeStyle=white;pen.lineWidth=2.5;pen.stroke()}
+  label(Math.round((g.volume??.6)*100)+'%',1152,88,11,muted,'center',52)
   if(g.paused)poly([1221,36,1221,62,1242,49],white)
   else for(let x of [1219,1232])box(x,38,7,22,white,1)
 }
@@ -48,7 +49,7 @@ function tactics(g){
   const drift=driftTotal(g.end)
   label('DRIFT '+(drift>0?'▼':drift<0?'▲':'•')+' '+(Math.abs(drift)/16).toFixed(1)+'/STONE',1256,291,15,aqua,'right',150)
   box(1001,110,106,33,'#244866',6);box(1114,110,145,33,'#244866',6)
-  label('F  '+g.speed+'×',1054,127,20,white,'center',94)
+  label('F '+g.speed+'× · 1/2/4',1054,127,16,white,'center',102)
   label('RIVAL '+((g.rivalFast||g.fastForward)?Math.max(4,g.speed):g.speed)+'×',1186,127,18,white,'center',133)
   const inactive=['end','final'].includes(g.phase)
   pen.save();if(inactive)pen.globalAlpha=.28
@@ -118,7 +119,7 @@ function weightAndAction(g){
   label(big,731,651,34,resultTeam===1?gold:resultTeam===0?'#ff8490':white,'center',437,true)
   label(small,731,686,18,white,'center',429)
   if(inactive){pen.strokeStyle=white;pen.lineWidth=2;pen.strokeRect(505,629,452,72)}
-  else label(g.used<4?'FGZ • GUARDS PROTECTED THROUGH STONE 4':'FGZ OPEN • GUARDS MAY BE REMOVED',28,708,13,muted,'left',440)
+  else label(g.used<4?'FGZ • GUARDS PROTECTED THROUGH STONE 4':'FGZ OPEN • GUARDS MAY BE REMOVED',28,708,16,aqua,'left',460)
 }
 export function hud(g){
   header(g);tactics(g);weightAndAction(g)
@@ -150,7 +151,7 @@ export function hud(g){
     'Button drifts during the end: follow the DRIFT arrow and rail.', 'First 4 stones: opposing free guards cannot be removed.',
     '1–4  Shot call    •    Q / E  Curl    •    ↑ / ↓  Aim',
     '← / →  Weight   •   Tap Space to throw or hold to charge',
-    'Sweep to carry, release to hold line. F: 1× / 2× / 4×.'].forEach((s,i)=>label(s,640,257+i*40,22,white,'center',694))
+    'Sweep to carry, release to hold line. F speed, M mute, -/= volume.'].forEach((s,i)=>label(s,640,248+i*39,25,white,'center',694))
     box(327,561,294,68,aqua,9);box(655,561,294,68,'#244866',9)
     label('P   RESUME',474,595,26,navy,'center');label('R   RESTART',802,595,26,white,'center')
   }
@@ -161,9 +162,9 @@ export function hud(g){
     label('8 Ends • 16 Stones • 6 Rival Skips • 4 Shot Calls',640,380,18,muted,'center',900)
     box(490,470,300,75,aqua,10)
     label('▶ PLAY',640,512,32,navy,'center',250,true)
-    label('1-4 shot call • Q/E curl • arrows aim/weight',640,580,16,white,'center',900)
-    label('Tap Space throw • hold to charge • hold again to sweep',640,610,16,white,'center',900)
-    label('Button drifts each end — guard the final spot',640,640,16,white,'center',900)
+    label('1-4 shot call • Q/E curl • arrows aim/weight',640,580,18,white,'center',900)
+    label('Tap Space throw • hold to charge • hold again to sweep',640,610,18,white,'center',900)
+    label('Button drifts each end — guard the final spot',640,640,18,white,'center',900)
     return
   }
 }

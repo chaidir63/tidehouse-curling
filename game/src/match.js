@@ -6,7 +6,7 @@ import {cue} from './audio.js'
 export function newMatch(seedOverride){
   const param=typeof location==='undefined'?null:new URLSearchParams(location.search).get('seed')
   const seed=seedOverride??(param!==null&&Number.isFinite(Number(param))?Number(param):Date.now())
-  const g={score:[0,0],history:[],end:0,seed:seed>>>0,initialSeed:seed>>>0,speed:1,rivalFast:true,fastForward:false,hammer:1,time:0,bursts:[],paused:false,muted:false,started:true}
+  const g={score:[0,0],history:[],end:0,seed:seed>>>0,initialSeed:seed>>>0,speed:1,rivalFast:false,fastForward:false,hammer:1,time:0,bursts:[],paused:false,muted:false,volume:.6,started:true}
   nextEnd(g)
   return g
 }

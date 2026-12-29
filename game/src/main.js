@@ -24,7 +24,7 @@ function paint(g){
   if(g.phase==='end'||g.phase==='final')for(const s of countingStones(g)){
     disk(s.x,s.y,28,null,navy,7);disk(s.x,s.y,28,null,aqua,4)
   }
-  g.stones.forEach(granite);chips(g);pen.restore();hud(g)
+  for(const s of g.stones){pen.save();if(s.y<160||s.y>552||s.x>855)pen.globalAlpha=.38;granite(s);pen.restore()}chips(g);pen.restore();hud(g)
 }
 let last=performance.now(),remaining=0
 function frame(now){
@@ -33,7 +33,7 @@ function frame(now){
     if(!frozen){
       input(dt)
       // Charge and input use real time; acceleration only advances travel/thinking/rest.
-      const rate=game.phase==='aim'?1:game.team&&(game.rivalFast||game.fastForward)?Math.max(4,game.speed):game.speed
+      const rate=game.phase==='aim'?1:game.phase==='slide'&&!game.team?Math.min(2,game.speed):game.team&&(game.rivalFast||game.fastForward)?Math.max(4,game.speed):game.speed
       for(let i=0;i<rate;i++){
         const phase=game.phase;tick(game)
         if(game.phase!==phase)break
