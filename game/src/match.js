@@ -1,29 +1,39 @@
 import {advanceIce,launch,dt} from './stone-physics.js'
 import {callShot} from './shot-calls.js'
-import {rivalDelivery} from './rival-skips.js'
-import {recordEnd} from './scoring-ends.js'
+import {rivalDelivery,random} from './rival-skips.js'
+import {recordEnd,freeGuards,settleDelivery} from './scoring-ends.js'
 import {cue} from './audio.js'
-export function newMatch(){
-  const g={score:[0,0],history:[],end:0,seed:154,hammer:1,time:0,bursts:[],paused:false,muted:false}
+export function newMatch(seedOverride){
+  const param=typeof location==='undefined'?null:new URLSearchParams(location.search).get('seed')
+  const seed=seedOverride??(param!==null&&Number.isFinite(Number(param))?Number(param):Date.now())
+  const g={score:[0,0],history:[],end:0,seed:seed>>>0,initialSeed:seed>>>0,speed:1,rivalFast:true,fastForward:false,hammer:1,time:0,bursts:[],paused:false,muted:false}
   nextEnd(g)
   return g
 }
 export function nextEnd(g){
   const last=g.history.at(-1)
   if(last?.points)g.hammer=1-last.team
-  g.end++;g.used=0;g.stones=[];g.spin=1
+  g.end++;g.extraPending=false;g.used=0;g.stones=[];g.spin=1
   prepare(g)
 }
 function prepare(g){
   g.team=(1-g.hammer+g.used)%2
   g.phase=g.team?'thinking':'aim'
-  g.wait=.76;g.active=null;g.trail=[];g.sweep=false;g.charging=false
+  g.wait=.76;g.notice='';g.active=null;g.trail=[];g.sweep=false;g.charging=false
   if(!g.team)g.spin=g.end%2?1:-1
   g.plan=g.team?rivalDelivery(g):callShot(g,0)
 }
 export function deliver(g){
   if(!['aim','thinking'].includes(g.phase))return
-  g.active=launch(g.team,g.plan);g.stones.push(g.active)
+  g.beforeDelivery=g.stones.map(s=>({...s}))
+  g.protectedIds=freeGuards(g).map(s=>s.id)
+  const plan={...g.plan}
+  if(g.team===0){
+    // A small release error is shared by every call; the guide is an intended line.
+    plan.angle+=(random(g)-.5)*.024
+    plan.weight=Math.max(0,Math.min(100,plan.weight+(random(g)-.5)*4))
+  }
+  g.active={...launch(g.team,plan),id:g.used+1,hogCrossed:false};g.stones.push(g.active)
   g.used++;g.phase='slide';g.charging=false;g.age=0;g.sweep=false
   cue(g,'slide')
 }
@@ -49,7 +59,7 @@ export function tick(g){
     g.bursts.push({x,y,power,time:g.time});cue(g,'hit')
   })
   if(!moving){
-    g.stones=g.stones.filter(s=>s.x>327)
+    settleDelivery(g)
     g.phase='rest';g.sweep=false;g.wait=.55
   }
 }

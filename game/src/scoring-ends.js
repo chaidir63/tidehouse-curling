@@ -1,6 +1,6 @@
 import {distance} from './stone-physics.js'
 const tides=[0,-56,42,0,74,-70,-24,68]
-export const button=end=>({x:735,y:356+tides[end-1]})
+export const button=end=>({x:735,y:356+tides[(end-1)%8]})
 export const houseRadius=145
 export function countingStones(g){
   const d=s=>distance(s,button(g.end))
@@ -12,5 +12,24 @@ export function recordEnd(g){
   const count=countingStones(g), team=count[0]?.team
   if(count.length)g.score[team]+=count.length
   g.history.push({team,points:count.length,hammer:g.hammer})
-  g.phase=g.end===8?'final':'end'
+  g.extraPending=g.end>=8&&g.score[0]===g.score[1]
+  g.phase=g.end>=8&&!g.extraPending?'final':'end'
+}
+
+// Protect opposing guards outside the house, between hog and tee, for deliveries 1–4.
+export function freeGuards(g){
+  if(g.used>=4)return []
+  const c=button(g.end)
+  return g.stones.filter(s=>s.team!==g.team&&s.x>327&&s.x<c.x&&distance(s,c)>houseRadius+22)
+}
+export function settleDelivery(g){
+  const violated=g.protectedIds.some(id=>!g.stones.some(s=>s.id===id))
+  if(violated){
+    g.stones=g.beforeDelivery.map(s=>({...s}))
+    g.notice='FREE GUARD RESTORED • SHOOTER REMOVED'
+  }else{
+    // Only this delivery is hog-tested; stones already in play can be knocked back.
+    g.stones=g.stones.filter(s=>s!==g.active||s.hogCrossed)
+    g.notice=g.stones.includes(g.active)?'':'HOG LINE / OUT OF PLAY'
+  }
 }

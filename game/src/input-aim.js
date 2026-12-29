@@ -5,12 +5,11 @@ import {callShot} from './shot-calls.js'
 import {clamp} from './stone-physics.js'
 export function controls(g){
   let held=null
-  function clear(){held=null;g.charging=false;g.sweep=false}
+  function clear(){held=null;g.charging=false;g.sweep=false;g.fastForward=false}
   function reset(){clear();Object.assign(g,newMatch(),{muted:g.muted,active:null})}
   function pause(){clear();g.paused=!g.paused}
   function action(key){
-    if(g.phase==='end'){nextEnd(g);return}
-    if(g.phase==='final'){reset();return}
+    if(['end','final'].includes(g.phase))return
     if(g.team)return
     if(g.phase==='slide'){g.sweep=true;held='sweep-'+key}
     if(g.phase==='aim'&&!held)held=key
@@ -40,7 +39,17 @@ export function controls(g){
     if(y<99&&x>1190)return pause()
     if(g.paused){if(y>=561&&y<=629){if(x>327&&x<621)pause();if(x>655&&x<949)reset()}return}
     if(y<99){if(x>1110)g.muted=!g.muted;return}
-    if(['end','final'].includes(g.phase))return action('mouse')
+    if(['end','final'].includes(g.phase)){
+      if(x>=500&&x<=962&&y>=624&&y<=706){
+        clear();if(g.phase==='end')nextEnd(g);else reset()
+      }
+      return
+    }
+    if(x>=1001&&y>=110&&y<=144){
+      if(x<1110)g.speed=g.speed===4?1:g.speed*2
+      else g.rivalFast=!g.rivalFast
+      return
+    }
     if(x>980){
       if(y>=323&&y<579)select(Math.floor((y-323)/65))
       if(y>=579&&y<634&&x>=1080)select(g.plan.index,x<1170?-1:1)
@@ -59,6 +68,12 @@ export function controls(g){
     if(k==='r'&&g.paused)return reset()
     if(k==='m')g.muted=!g.muted
     if(g.paused)return
+    if(k==='f'){g.speed=g.speed===4?1:g.speed*2;return}
+    if(['end','final'].includes(g.phase)){
+      if(k==='enter'){e.preventDefault();clear();if(g.phase==='end')nextEnd(g);else reset()}
+      return
+    }
+    if(k==='enter'&&g.team){e.preventDefault();g.fastForward=true;return}
     if(k===' '||k==='enter'){e.preventDefault();action(k);return}
     if(g.phase!=='aim'||held)return
     if(/^[1234]$/.test(k))select(+k-1)
@@ -66,7 +81,7 @@ export function controls(g){
     if(k==='arrowup'||k==='arrowdown')g.plan.angle=clamp(g.plan.angle+(k==='arrowup'?-.009:.009),-.95,.95)
     if(k==='arrowleft'||k==='arrowright')g.plan.weight=clamp(g.plan.weight+(k==='arrowleft'?-1:1),0,100)
   }
-  window.onkeyup=e=>release(e.key.toLowerCase())
+  window.onkeyup=e=>{if(e.key==='Enter')g.fastForward=false;release(e.key.toLowerCase())}
   let elapsed=0
   return dt=>{
     if(held?.startsWith('sweep-')&&g.phase!=='slide')clear()

@@ -20,7 +20,10 @@ export function replay(g,name){
           g.plan=callShot(g,0,0,{x:c.x,y:c.y-53})
           return true
         }
-        if(name==='cover')g.plan.weight-=5
+        if(name==='cover'){
+          g.plan=callShot(g,0,0,{x:c.x,y:c.y-120})
+          g.plan.weight=g.plan.ideal-10
+        }
       }else if(g.end===stop[0]){
         g.spin=dy<0?-1:1;g.plan=callShot(g,0,0,{x:c.x+dx,y:c.y+dy})
       }else if(g.end%2===0)g.plan=callShot(g,2)

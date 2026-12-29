@@ -1,0 +1,11 @@
+{
+  "reference_size": [1280, 720],
+  "style": "Existing Canvas 2D navy ink, red and gold granite, mint feedback on blue ice",
+  "assets": [
+    {"id":"broom-pair", "source":"game/src/sweeping.js", "source_kind":"original procedural vector", "license":"MIT", "states":["sweeping"], "pad_size":[44,18], "pivot":"active stone direction", "collision_role":"none", "technical_checks_passed":true},
+    {"id":"swept-sheen", "source":"game/src/sweeping.js", "source_kind":"original procedural vector", "license":"MIT", "states":["swept trajectory"], "max_width":52, "collision_role":"none", "technical_checks_passed":true},
+    {"id":"tide-forecast", "source":"game/src/tide-house.js", "source_kind":"original procedural vector", "license":"MIT", "states":["between-end forecast"], "ghost_radius":34, "collision_role":"none", "technical_checks_passed":true},
+    {"id":"proof-captures", "source":"Chromium rendering of the four saved shot replays at seed 154", "source_kind":"in-game screenshot", "license":"MIT", "files":["screenshots/1-cover.jpg","screenshots/2-draw.jpg","screenshots/3-takeout.jpg","screenshots/4-score.jpg"], "size":[1280,720], "max_bytes_each":262144, "technical_checks_passed":true}
+  ],
+  "validation":"Native-scale review, contact sheet and create-game-assets asset_report.py --expect-size 1280x720 --json; vector assets require no texture alpha normalization."
+}

@@ -15,14 +15,17 @@ export function rings(end){
   }
 }
 export function tideTrack(end){
-  const {x,y}=button(end),next=end<8?button(end+1).y:y,d=Math.sign(next-y)
+  const {x,y}=button(end),next=button(end+1).y,d=Math.sign(next-y)
   box(923,153,52,405,navy,22)
   label('TIDE',949,181,19,aqua,'center',44)
   for(let i=210;i<=502;i+=10)line([930,i,i%50?935:940,i],'#6e94ae',2)
   line([949,209,949,501],'#31556d',4)
   if(d){
-    pen.setLineDash([6,5]);disk(x,next,24,'#ffffff35',navy,2);pen.setLineDash([])
-    line([949,y,949,next],aqua,6)
+    pen.setLineDash([6,5]);disk(x,next,34,'#ffffff55',navy,3);pen.setLineDash([])
+    line([x-188,y,x-188,next],navy,5)
+    poly([x-200,next-d*16,x-176,next-d*16,x-188,next+d*3],navy)
+    label('NEXT',x-188,next+22*d,15,navy,'center',58)
+    line([949,y,949,next],aqua,8)
     poly([935,next-d*13,963,next-d*13,949,next+d*4],aqua)
     disk(949,next+16*d,7,null,aqua,2)
     line([889,next,923,next],'#117490',2)

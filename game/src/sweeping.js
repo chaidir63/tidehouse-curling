@@ -13,33 +13,36 @@ export function guide(g){
 export function brushTrail(g){
   const p=g.trail
   if(p.length<2)return
-  const path=p.flatMap(s=>[s.x,s.y])
-  line(path,'#1889b254',38);line(path,'#ffffffa8',30)
+  // A tapered, translucent ice polish follows only the swept samples.
+  line(p.flatMap(s=>[s.x,s.y]),'#ffffff65',3)
   for(let i=1;i<p.length;i++){
-    const {x,y,sweep}=p[i],prev=p[i-1]
-    if(!sweep)continue
-    pen.save();pen.translate(x,y);pen.rotate(Math.atan2(y-prev.y,x-prev.x))
-    box(-5,-24,8,48,'#01b5c465');box(-5,-20,8,40,'#eaffffa9')
-    for(const k of [-1,1]){
-      line([-6,23*k,1,23*k],'#018fae',3)
-      if(i%3===0)line([-8,18*k,1,26*k],'#fcffff',4)
-      if(i%9===0)line([-5,17*k,4,0],'#008c9aba',4)
-      if(i%2===0)disk(0,k*(27+10*Math.sin(i*134)),i%5*.8,white)
-    }
-    pen.restore()
+    const s=p[i],prev=p[i-1]
+    if(!s.sweep)continue
+    const angle=Math.atan2(s.y-prev.y,s.x-prev.x),nx=-Math.sin(angle),ny=Math.cos(angle)
+    const w=3+23*Math.pow(i/p.length,.8),old=3+23*Math.pow((i-1)/p.length,.8)
+    poly([prev.x+nx*old,prev.y+ny*old,s.x+nx*w,s.y+ny*w,
+      s.x-nx*w,s.y-ny*w,prev.x-nx*old,prev.y-ny*old],'#b7fffa55')
+    line([prev.x+nx*old,prev.y+ny*old,s.x+nx*w,s.y+ny*w],'#efffffaa',1.5)
+    line([prev.x-nx*old,prev.y-ny*old,s.x-nx*w,s.y-ny*w],'#43c9d977',1)
   }
   if(!g.sweep)return
-  const s=g.active
-  for(let k of [-1,1]){
-    pen.save();pen.translate(s.x+43+(k===1?25:0),s.y+k*(24+Math.sin(g.age*.31)*18))
-    pen.rotate(k*.45)
-    box(-5,k===1?0:-116,10,116,navy,5);box(-3,k===1?0:-115,4,114,'#4d7d9b',2)
-    box(-5,k*80,10,17,aqua,2)
-    box(-12,-27,24,54,navy,6);box(-10,-24,6,48,'#00b3b9',2)
-    box(-4,-23,13,46,aqua,4);box(-1,-13,8,26,navy,3)
-    for(let j=-22;j<23;j+=4)box(-13,j,5,2,white)
+  const s=g.active,angle=Math.atan2(s.vy,s.vx)
+  pen.save();pen.translate(s.x,s.y);pen.rotate(angle)
+  for(const k of [-1,1]){
+    const scrub=Math.sin(g.age*.22+k)*9,hx=46+scrub,hy=k*18
+    // Two long handles converge from opposite sides onto broad curling pads.
+    line([hx+57,hy+k*103,hx,hy],navy,8)
+    line([hx+57,hy+k*103,hx,hy],'#87aabd',4)
+    line([hx+48,hy+k*87,hx+38,hy+k*68],aqua,7)
+    pen.save();pen.translate(hx,hy);pen.rotate(k*.5)
+    poly([-24,-10,21,-10,25,7,-20,10],navy)
+    box(-22,-8,44,14,'#ecbc50',5)
+    box(-20,-8,40,5,aqua,3)
+    line([-18,6,18,6],'#fff4bd',3)
+    disk(0,-2,4,navy)
     pen.restore()
   }
+  pen.restore()
 }
 export function chips(g){
   for(const b of g.bursts){

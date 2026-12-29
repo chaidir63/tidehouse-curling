@@ -16,16 +16,19 @@ export function launch(team,{weight,spin,angle}){
 export function glide(s,swept){
   const speed=Math.hypot(s.vx,s.vy)
   if(!speed)return
-  const next=Math.max(0,speed-drag*dt*(swept?.79:1))
+  const next=Math.max(0,speed-drag*dt*(swept?.88:1))
   const step=(next+speed)*dt/2
-  const turn=s.spin*curve*step*(swept?.17:1)
+  const turn=s.spin*curve*step*(swept?.9:1)
   const mid=Math.atan2(s.vy,s.vx)+turn/2
   s.x+=step*Math.cos(mid); s.y+=step*Math.sin(mid)
   s.vx=next*Math.cos(mid+turn/2); s.vy=next*Math.sin(mid+turn/2)
   s.rot+=step*s.spin*.009
 }
 export function advanceIce(g,impact){
-  for(const s of g.stones)glide(s,g.sweep&&s===g.active)
+  for(const s of g.stones){
+    glide(s,g.sweep&&s===g.active)
+    if(s===g.active&&s.x-radius>327)s.hogCrossed=true
+  }
   for(let i=0;i<g.stones.length;i++)for(const b of g.stones.slice(i+1)){
     const a=g.stones[i], d=distance(a,b)
     if(d>=2*radius||!d)continue
@@ -37,6 +40,6 @@ export function advanceIce(g,impact){
     a.spin*=.35; b.spin*=.35
     if(impulse>30)impact((a.x+b.x)/2,(a.y+b.y)/2,impulse)
   }
-  g.stones=g.stones.filter(s=>s.x>32&&s.x<908&&s.y>135&&s.y<577)
+  g.stones=g.stones.filter(s=>s.x>32&&s.x<885&&s.y>135&&s.y<577)
   return g.stones.some(s=>s.vx||s.vy)
 }

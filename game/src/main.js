@@ -8,8 +8,10 @@ import {controls} from './input-aim.js'
 import {dt,launch} from './stone-physics.js'
 import {countingStones} from './scoring-ends.js'
 import {replay} from './shots.js'
-export const game=newMatch()
-let frozen=replay(game,new URLSearchParams(location.search).get('shot'))
+const params=new URLSearchParams(location.search)
+// Saved shot replays have a recorded seed; ordinary new games use the clock.
+export const game=newMatch(params.has('shot')&&!params.has('seed')?154:undefined)
+let frozen=replay(game,params.get('shot'))
 const input=controls(game)
 for(const event of ['pointerdown','keydown'])window.addEventListener(event,()=>{frozen=false})
 function paint(g){
@@ -27,7 +29,15 @@ let last=performance.now(),remaining=0
 function frame(now){
   remaining+=Math.min(.1,(now-last)/1000);last=now
   while(remaining>=dt){
-    if(!frozen){input(dt);tick(game)}
+    if(!frozen){
+      input(dt)
+      // Charge and input use real time; acceleration only advances travel/thinking/rest.
+      const rate=game.phase==='aim'?1:game.team&&(game.rivalFast||game.fastForward)?Math.max(4,game.speed):game.speed
+      for(let i=0;i<rate;i++){
+        const phase=game.phase;tick(game)
+        if(game.phase!==phase)break
+      }
+    }
     remaining-=dt
   }
   paint(game);schedule()
