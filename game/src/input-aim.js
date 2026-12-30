@@ -20,11 +20,11 @@ export function controls(g){
     clear();if(g.phase==='aim')deliver(g)
   }
   function select(i,spin=g.spin){
-    if(g.phase!=='aim'||held)return
+    if(!g.started||g.phase!=='aim'||held)return
     g.spin=spin;g.playerSpin=spin;g.plan=callShot(g,i);cue(g,'click')
   }
   function aim(x,y){
-    if(g.phase!=='aim'||held||g.paused||x<150||x>922||y<110||y>600)return
+    if(!g.started||g.phase!=='aim'||held||g.paused||x<150||x>922||y<110||y>600)return
     const target=g.plan.index===1?{x:clamp(x,356,555),y}:{x,y}
     g.plan=callShot(g,g.plan.index,0,target)
   }
@@ -36,7 +36,7 @@ export function controls(g){
   canvas.onpointerdown=e=>{
     enableAudio();canvas.setPointerCapture(e.pointerId)
     const [x,y]=point(e)
-    if(!g.started){if(x>=490&&x<=790&&y>=470&&y<=545){g.started=true;enableAudio();return}return}
+    if(!g.started){if(x>=490&&x<=790&&y>=470&&y<=545){g.started=true;g.plan=callShot(g,0);enableAudio();return}return}
     if(y<99&&x>1190)return pause()
     if(g.paused){if(y>=561&&y<=629){if(x>327&&x<621)pause();if(x>655&&x<949)reset()}return}
     if(y<99){if(x>1110)g.muted=!g.muted;return}
@@ -64,7 +64,7 @@ export function controls(g){
   window.onblur=clear
   window.onkeydown=e=>{
     const k=e.key.toLowerCase();if(e.ctrlKey||e.metaKey)return
-    if(!g.started){if(k==='enter'||k===' '){e.preventDefault();g.started=true;return}if(k!=='m')return}
+    if(!g.started){if(k==='enter'||k===' '){e.preventDefault();g.started=true;g.plan=callShot(g,0);return}if(k!=='m')return}
     enableAudio();if(e.repeat&&!k.startsWith('arrow'))return
     if(k==='p'||k==='escape')return pause()
     if(k==='r'&&g.paused)return reset()

@@ -21,7 +21,7 @@ function header(g){
     let left=8-delivered
     if((g.phase==='slide'||g.phase==='rest')&&g.active?.team===t)left=Math.min(8,left+1)
     label(t?'RIVAL':'YOU',x,35,36,t?gold:'#ff6671','left',112,true)
-    if(g.hammer===t)hammer(x+142,32)
+    if(g.hammer===t&&g.phase!=='final')hammer(x+142,32)
     label(g.score[t],x+211,48,68,white,'center',73)
     for(let j=0;j<8;j++)disk(x+10+j*20,73,7,j<left?c:'#2d485f')
   }
@@ -55,7 +55,7 @@ function tactics(g){
   pen.save();if(inactive)pen.globalAlpha=.28
   label('SHOT CALL',1004,301,18,muted)
   calls.forEach((name,i)=>{
-    const y=323+65*i,on=i===g.plan.index,c=on?navy:white
+    const y=323+65*i,on=i===g.plan.index&&!inactive,c=on?navy:white
     box(1001,y,258,56,on?aqua:'#173550',9)
     callIcon(i,1034,y+28,on?navy:aqua)
     label(name.toUpperCase(),1066,y+28,30,c,'left',147,true)
@@ -93,7 +93,7 @@ function weightAndAction(g){
     box(28,672,440,18,'#294963',4);box(28,672,weight*4.4,18,'#3694bb',4)
     const tz=28+Math.min(92,Math.max(0,ideal-4))*4.4
     box(tz,672,35,18,aqua,2)
-    label('TARGET',tz+17,668,10,muted,'center')
+    label('TARGET',tz+17,tz>400?702:650,10,aqua,'center')
     for(let i=1;i<40;i++)box(28+i*11,672,2,18,navy)
     if(g.phase==='aim'||g.phase==='charging'){box(x-2,668,4,28,white);poly([x-8,659,x+8,659,x,670],white)}
   }
@@ -156,15 +156,15 @@ export function hud(g){
     label('P   RESUME',474,595,26,navy,'center');label('R   RESTART',802,595,26,white,'center')
   }
   if(!g.started){
-    box(0,0,1280,720,'#000000cc')
+    box(0,0,1280,720,navy)
     label('TIDEHOUSE',640,280,56,white,'center',600,true)
     label('Guard the Drifting Button',640,340,24,aqua,'center',900)
     label('8 Ends • 16 Stones • 6 Rival Skips • 4 Shot Calls',640,380,18,muted,'center',900)
     box(490,470,300,75,aqua,10)
     label('▶ PLAY',640,512,32,navy,'center',250,true)
-    label('1-4 shot call • Q/E curl • arrows aim/weight',640,580,18,white,'center',900)
-    label('Tap Space throw • hold to charge • hold again to sweep',640,610,18,white,'center',900)
-    label('Button drifts each end — guard the final spot',640,640,18,white,'center',900)
+    label('1-4 shot call • Q/E curl • arrows aim/weight',640,572,18,white,'center',900)
+    label('Tap Space throw • hold to charge • hold again to sweep',640,600,18,white,'center',900)
+    label('Button drifts each end — guard the final spot',640,628,18,white,'center',900)
     return
   }
 }

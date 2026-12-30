@@ -21,7 +21,6 @@ export function rings(end,used=0){
     line([x+122,y,x+122,fin],navy,7)
     line([x+122,y,x+122,fin],aqua,3)
     poly([x+108,fin-d*16,x+136,fin-d*16,x+122,fin],navy)
-    label('FINAL',x+148,fin,13,navy,'left',70)
   }
 }
 export function tideTrack(end,used=0){
@@ -31,8 +30,8 @@ export function tideTrack(end,used=0){
   line([949,209,949,501],'#31556d',4)
   line([949,y,949,fin],aqua,8)
   disk(949,fin,6,null,aqua,3)
-  label('FINAL',949,fin-15,11,aqua,'center',50)
+  label('FINAL',916,fin,11,navy,'right',60)
   poly([909,y,931,y-9,931,y+9],navy);disk(949,y,10,white,aqua,3)
-  if(Math.abs(fin-y)>=28)label('NOW',949,y+17,11,white,'center',50)
+  if(Math.abs(fin-y)>=34)label('NOW',949,Math.min(548,y+18),11,white,'center',50)
   label('TIDE',949,532,16,white,'center',43)
 }
