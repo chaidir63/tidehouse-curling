@@ -24,6 +24,8 @@ export function glide(s,swept){
   s.vx=next*Math.cos(mid+turn/2); s.vy=next*Math.sin(mid+turn/2)
   s.rot+=step*s.spin*.009
 }
+export const bounds={left:32,right:885,top:135,bottom:577}
+export const onSheet=s=>s.x>bounds.left&&s.x<bounds.right&&s.y>bounds.top&&s.y<bounds.bottom
 export function advanceIce(g,impact){
   for(const s of g.stones){
     glide(s,g.sweep&&s===g.active)
@@ -40,6 +42,6 @@ export function advanceIce(g,impact){
     a.spin*=.35; b.spin*=.35
     if(impulse>30)impact((a.x+b.x)/2,(a.y+b.y)/2,impulse)
   }
-  g.stones=g.stones.filter(s=>s.x>32&&s.x<885&&s.y>135&&s.y<577)
+  g.stones=g.stones.filter(onSheet)
   return g.stones.some(s=>s.vx||s.vy)
 }

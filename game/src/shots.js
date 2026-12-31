@@ -1,42 +1,53 @@
 import {deliver,nextEnd,tick} from './match.js'
 import {callShot} from './shot-calls.js'
 import {button} from './scoring-ends.js'
-// Replay recorded decisions through the normal fixed steps, including the rival turns.
+export const replaySeeds={cover:3,draw:2,takeout:169,score:13}
+// Replay recorded decisions through the normal fixed steps, including rival turns.
 export function replay(g,name){
-  const stop={cover:[5,10],draw:[3,4],takeout:[6,6],score:[8,16]}[name]
-  if(!Array.isArray(stop))return false
+  if(!Object.hasOwn(replaySeeds,name))return false
+  const setupEnd={draw:3,takeout:6,score:8}[name]
   const offsets=[[-72,-68],[57,81],[79,-54],[-102,48],[-5,-125],[37,17],[-70,16],[0,0]]
-  for(let n=0;n<100000;n++){
+  for(let n=0;n<200000;n++){
     if(g.phase==='final')return true
     if(g.phase==='end')nextEnd(g)
     if(g.phase==='aim'){
-      const ready=g.end===stop[0]&&g.used>=stop[1]
-      const [dx,dy]=offsets[Math.floor(g.used/2)],c=button(g.end,g.used)
-      if(ready){
-        g.spin=name==='cover'?1:-1
-        g.plan=callShot(g,name==='takeout'?2:0)
-        if(name==='draw'){
-          g.spin=1
-          g.plan=callShot(g,0,0,{x:c.x,y:c.y-53})
-          return true
-        }
-        if(name==='cover'){
-          g.plan=callShot(g,0,0,{x:c.x,y:c.y-120})
+      if(name==='cover'){
+        g.plan=callShot(g,Math.floor(g.used/2)%4)
+        g.plan.weight=Math.min(100,g.plan.weight+9)
+        if(g.used===4){
+          const c=button(g.end,16)
+          g.plan=callShot(g,0,0,{x:c.x,y:c.y-24})
           g.plan.weight=g.plan.ideal-10
         }
-      }else if(g.end===stop[0]){
+      }else if(g.end===setupEnd){
+        const c=button(g.end,g.used)
+        if(name==='draw'&&g.used>=4){
+          g.spin=g.playerSpin=1
+          g.plan=callShot(g,0,0,{x:c.x,y:c.y-88})
+          g.plan.weight=g.plan.ideal
+          g.plan.manual=true
+          g.plan.point=g.plan.target
+          return true
+        }
+        if(name==='takeout'&&g.used>=6){
+          g.spin=g.playerSpin=1
+          g.plan=callShot(g,2)
+          g.plan.weight=100
+          deliver(g)
+          while(g.phase==='slide'){
+            tick(g)
+            if(g.bursts.some(b=>g.time-b.time>=.125))break
+          }
+          return true
+        }
+        const [dx,dy]=offsets[Math.floor(g.used/2)]
         g.spin=dy<0?-1:1;g.plan=callShot(g,0,0,{x:c.x+dx,y:c.y+dy})
       }else if(g.end%2===0)g.plan=callShot(g,2)
       deliver(g)
-      if(ready){
-        while(g.phase==='slide'){
-          if(name==='cover')g.sweep=g.age>14
-          tick(g)
-          if(name==='cover'&&g.active.x>453)return true
-          if(name==='takeout'&&g.bursts.some(b=>g.time-b.time>.065))return true
-        }
-        return true
-      }
+    }
+    if(name==='cover'&&!g.team&&g.phase==='slide'){
+      g.sweep=true
+      if(g.used===5&&g.age===88)return true
     }
     tick(g)
   }

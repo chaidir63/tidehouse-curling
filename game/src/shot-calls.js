@@ -1,4 +1,4 @@
-import {start,distance,deliveryTo,launch,glide} from './stone-physics.js'
+import {start,distance,deliveryTo,launch,glide,onSheet,radius,bounds,clamp} from './stone-physics.js'
 import {button} from './scoring-ends.js'
 export const calls=['Draw','Guard','Takeout','Freeze']
 export function callShot(g,index,team=0,point){
@@ -13,12 +13,21 @@ export function callShot(g,index,team=0,point){
   const plan=deliveryTo(target,g.spin,index===2?300:0)
   return {...plan,index,target,ideal:plan.weight,weight:Math.max(0,plan.weight-(team===0?29:0))}
 }
+export function weightBand({ideal,weight}){
+  const low=Math.max(0,ideal-4),high=Math.min(100,ideal+4)
+  return {low,high,status:weight<low?'SHORT':weight>high?'HEAVY':'ON WEIGHT'}
+}
 export function traceDelivery(g){
-  const s=launch(0,g.plan),path=[]
+  const s=launch(g.team,g.plan),path=[start]
   do{
-    path.push({x:s.x,y:s.y})
     glide(s,false)
-    if(g.stones.some(b=>distance(s,b)<44))break
+    path.push({x:s.x,y:s.y})
+    const contact=g.stones.find(b=>distance(s,b)<2*radius)
+    if(contact)return {path,contact}
+    if(!onSheet(s)){
+      path[path.length-1]={x:clamp(s.x,bounds.left,bounds.right),y:clamp(s.y,bounds.top,bounds.bottom)}
+      return {path,out:true}
+    }
   }while(s.vx||s.vy)
-  return path
+  return {path}
 }

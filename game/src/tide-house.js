@@ -18,9 +18,11 @@ export function rings(end,used=0){
     pen.setLineDash([7,6]);disk(x,fin,26,'#ffffff44',navy,3);pen.setLineDash([])
     disk(x,fin,4,navy)
     const d=Math.sign(fin-y)||1
-    line([x+122,y,x+122,fin],navy,7)
-    line([x+122,y,x+122,fin],aqua,3)
-    poly([x+108,fin-d*16,x+136,fin-d*16,x+122,fin],navy)
+    const tip=fin+d*15,base=y-d*15
+    line([x+122,base,x+122,tip-d*17],navy,16)
+    line([x+122,base,x+122,tip-d*17],aqua,8)
+    poly([x+99,tip-d*26,x+145,tip-d*26,x+122,tip],navy)
+    poly([x+108,tip-d*22,x+136,tip-d*22,x+122,tip-d*6],aqua)
   }
 }
 export function tideTrack(end,used=0){
@@ -30,8 +32,9 @@ export function tideTrack(end,used=0){
   line([949,209,949,501],'#31556d',4)
   line([949,y,949,fin],aqua,8)
   disk(949,fin,6,null,aqua,3)
-  label('FINAL',916,fin,11,navy,'right',60)
+  const d=Math.sign(fin-y)||1
+  label('FINAL',949,fin+d*25,13,aqua,'center',46)
   poly([909,y,931,y-9,931,y+9],navy);disk(949,y,10,white,aqua,3)
-  if(Math.abs(fin-y)>=34)label('NOW',949,Math.min(548,y+18),11,white,'center',50)
+  if(used<16)label('NOW',949,y-d*25,13,white,'center',46)
   label('TIDE',949,532,16,white,'center',43)
 }

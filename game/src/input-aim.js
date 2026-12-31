@@ -4,8 +4,8 @@ import {newMatch,deliver,nextEnd} from './match.js'
 import {callShot} from './shot-calls.js'
 import {clamp} from './stone-physics.js'
 export function controls(g){
-  let held=null
-  function clear(){held=null;g.charging=false;g.sweep=false;g.fastForward=false}
+  let held=null,aimPointer=null
+  function clear(){aimPointer=null;held=null;g.charging=false;g.sweep=false;g.fastForward=false}
   function reset(){clear();Object.assign(g,newMatch(),{muted:g.muted,speed:g.speed,rivalFast:g.rivalFast,volume:g.volume,active:null});g.started=true}
   function pause(){clear();g.paused=!g.paused}
   function action(key){
@@ -19,19 +19,30 @@ export function controls(g){
     if(key!==held)return
     clear();if(g.phase==='aim')deliver(g)
   }
-  function select(i,spin=g.spin){
+  function select(i,spin){
     if(!g.started||g.phase!=='aim'||held)return
-    g.spin=spin;g.playerSpin=spin;g.plan=callShot(g,i);cue(g,'click')
+    if(spin){
+      g.spin=g.playerSpin=spin
+      retarget(g.plan.point)
+    }else g.plan=callShot(g,i)
+    cue(g,'click')
   }
   function aim(x,y){
     if(!g.started||g.phase!=='aim'||held||g.paused||x<150||x>922||y<110||y>600)return
     const target=g.plan.index===1?{x:clamp(x,356,555),y}:{x,y}
+    retarget(target)
+  }
+  function retarget(target){
+    const {weight,manual}=g.plan
     g.plan=callShot(g,g.plan.index,0,target)
+    g.plan.point=target
+    if(manual)Object.assign(g.plan,{weight,manual})
   }
   function point(e){const r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*1280/r.width,(e.clientY-r.top)*720/r.height]}
   canvas.onpointermove=e=>{
-    const [x,y]=point(e);if(y>610||x>980)return;canvas.style.cursor=x<980&&y>100&&y<610&&!g.paused?'crosshair':'pointer'
-    if(e.pointerType==='mouse')aim(x,y)
+    const [x,y]=point(e)
+    canvas.style.cursor=x<980&&y>100&&y<610&&!g.paused?'crosshair':'pointer'
+    if(aimPointer===e.pointerId)aim(x,y)
   }
   canvas.onpointerdown=e=>{
     enableAudio();canvas.setPointerCapture(e.pointerId)
@@ -56,11 +67,13 @@ export function controls(g){
       if(y>=579&&y<634&&x>=1080)select(g.plan.index,x<1170?-1:1)
       return
     }
-    if(g.phase==='aim'&&y>610&&x<490){g.plan.weight=clamp((x-28)/4.4,0,100);return}
-    if(e.pointerType!=='mouse'&&g.phase==='aim')aim(x,y)
+    if(g.phase==='aim'&&held)return
+    if(g.phase==='aim'&&y>610&&x<490){g.plan.manual=true;g.plan.weight=clamp((x-28)/4.4,0,100);return}
+    if(g.phase==='aim'&&y<=610){aimPointer=e.pointerId;aim(x,y);return}
+    if(g.phase==='aim'&&(x<500||x>962||y<624||y>706))return
     action('mouse')
   }
-  canvas.onpointerup=()=>release('mouse');canvas.onpointercancel=clear
+  canvas.onpointerup=e=>{if(e.pointerId===aimPointer)aimPointer=null;else release('mouse')};canvas.onpointercancel=clear
   window.onblur=clear
   window.onkeydown=e=>{
     const k=e.key.toLowerCase();if(e.ctrlKey||e.metaKey)return
@@ -83,7 +96,7 @@ export function controls(g){
     if(/^[1234]$/.test(k))select(+k-1)
     if(k==='q'||k==='e')select(g.plan.index,k==='q'?-1:1)
     if(k==='arrowup'||k==='arrowdown')g.plan.angle=clamp(g.plan.angle+(k==='arrowup'?-.009:.009),-.95,.95)
-    if(k==='arrowleft'||k==='arrowright')g.plan.weight=clamp(g.plan.weight+(k==='arrowleft'?-1:1),0,100)
+    if(k==='arrowleft'||k==='arrowright'){g.plan.manual=true;g.plan.weight=clamp(g.plan.weight+(k==='arrowleft'?-1:1),0,100)}
   }
   window.onkeyup=e=>{if(e.key==='Enter')g.fastForward=false;release(e.key.toLowerCase())}
   let elapsed=0
