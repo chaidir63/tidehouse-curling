@@ -6,7 +6,7 @@
 
 [Make the best curling game on make.fun](https://make.fun/bounty/best-curling-game-20261228-2125)
 
-![End one, sweeping red while gold counts now and red counts at the closing button](screenshots/1-cover.jpg)
+![End seven, tied 4-4, sweeping into a packed house while the button drifts](screenshots/1-cover.jpg)
 
 ## Play locally
 

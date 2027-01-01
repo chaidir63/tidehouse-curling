@@ -1,6 +1,18 @@
 [
-  {"name":"1-cover.jpg","query":"?seed=3&shot=cover"},
-  {"name":"2-draw.jpg","query":"?seed=2&shot=draw"},
-  {"name":"3-takeout.jpg","query":"?seed=169&shot=takeout"},
-  {"name":"4-score.jpg","query":"?seed=13&shot=score"}
+  {
+    "name": "1-cover.jpg",
+    "query": "?seed=69&shot=cover"
+  },
+  {
+    "name": "2-draw.jpg",
+    "query": "?seed=81&shot=draw"
+  },
+  {
+    "name": "3-takeout.jpg",
+    "query": "?seed=9&shot=takeout"
+  },
+  {
+    "name": "4-score.jpg",
+    "query": "?seed=13&shot=score"
+  }
 ]

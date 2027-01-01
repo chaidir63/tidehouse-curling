@@ -27,8 +27,8 @@ export function rings(end,used=0){
 }
 export function tideTrack(end,used=0){
   const {x,y}=button(end,used),fin=button(end,16).y
-  box(923,153,52,405,navy,22)
-  for(let i=210;i<=502;i+=10)line([930,i,i%50?935:940,i],'#6e94ae',2)
+  box(934,153,30,405,navy,14)
+  for(let i=210;i<=502;i+=10)line([940,i,i%50?944:948,i],'#6e94ae',2)
   line([949,209,949,501],'#31556d',4)
   line([949,y,949,fin],aqua,8)
   disk(949,fin,6,null,aqua,3)
@@ -36,5 +36,5 @@ export function tideTrack(end,used=0){
   label('FINAL',949,fin+d*25,13,aqua,'center',46)
   poly([909,y,931,y-9,931,y+9],navy);disk(949,y,10,white,aqua,3)
   if(used<16)label('NOW',949,y-d*25,13,white,'center',46)
-  label('TIDE',949,532,16,white,'center',43)
+  label('TIDE',949,532,12,white,'center',30)
 }

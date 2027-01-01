@@ -77,16 +77,16 @@ function tactics(g){
 }
 export function forecast(g){
   if(g.phase==='end'||g.phase==='final')return
-  const y=g.plan.angle>0?151:469
-  box(22,y,275,110,navy,14)
-  for(const [i,used] of [g.used,16].entries()){
-    const stones=countingStones(g,used),team=stones[0]?.team
-    const c=team===1?gold:team===0?'#ff727e':muted
-    const row=y+29+i*52
-    label(i?'FINAL':'NOW',39,row,25,white,'left',83)
-    label(stones.length?(team?'RIVAL':'YOU')+' +'+stones.length:'BLANK',280,row,29,c,'right',151,true)
+  const now=countingStones(g,g.used),fin=countingStones(g,16)
+  const fmt=st=>st.length?(st[0].team?'RIVAL':'YOU')+' +'+st.length:'BLANK'
+  const drift=driftTotal(g.end)
+  // One small chip only: the dense house carries the cover, not a diagram.
+  box(22,118,392,46,navy,12)
+  label('THIS END '+fmt(now)+'  →  DRIFTED '+fmt(fin),218,142,24,white,'center',380,true)
+  if(g.phase==='slide'&&g.sweep&&!g.team){
+    box(22,172,392,58,aqua,12)
+    label('BUTTON DRIFTS '+(drift>0?'▼':drift<0?'▲':'•')+' SWEEP!',218,202,34,navy,'center',380,true)
   }
-  line([39,y+55,280,y+55],'#345570',2)
 }
 function weightAndAction(g){
   box(0,610,980,110,navy)
@@ -170,6 +170,9 @@ export function hud(g){
   }
   if(!g.started){
     box(0,0,1280,720,navy)
+    disk(640,360,250,'#128ecc');disk(640,360,175,'#f5ffff');disk(640,360,110,'#eb233d');disk(640,360,42,white)
+    for(const [x,y,c] of [[560,300,red],[720,320,gold],[640,430,red],[760,430,gold],[520,420,gold]]){disk(x,y,30,c,white,4);disk(x,y,12,navy)}
+    box(0,0,1280,720,'#061629b8')
     label('TIDEHOUSE',640,280,56,white,'center',600,true)
     label('Guard the Drifting Button',640,340,24,aqua,'center',900)
     label('8 Ends • 16 Stones • 6 Rival Skips • 4 Shot Calls',640,380,18,muted,'center',900)
